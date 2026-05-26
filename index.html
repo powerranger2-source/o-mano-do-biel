@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Console du Marsali</title>
+    <style>
+        
+
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Consolas', 'Monaco', monospace;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        #terminal {
+            width: 100%;
+            max-width: 800px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #21262d;
+            padding: 10px 15px;
+            border-bottom: 1px solid #30363d;
+            color: #8b949e;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #console-web {
+            padding: 15px;
+            min-height: 400px;
+            white-space: pre-wrap; 
+        }
+
+        .log-entry {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 4px;
+            background: #0d1117;
+            border-left: 4px solid #58a6ff;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .log-entry.error { border-left-color: #f85149; color: #f85149; }
+        .log-entry.warn { border-left-color: #d29922; color: #d29922; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="terminal">
+        <div class="header">Saída do arquivo: index.js</div>
+        <div id="console-web"></div>
+    </div>
+
+    <script>
+        const output = document.getElementById('console-web');
+
+     
+        function addToScreen(message, type = 'log') {
+            const div = document.createElement('div');
+            div.className = `log-entry ${type}`;
+            
+           
+            if (typeof message === 'object') {
+                div.textContent = JSON.stringify(message, null, 2);
+            } else {
+                div.textContent = message;
+            }
+            
+            output.appendChild(div);
+        }
+
+
+        const originalLog = console.log;
+        console.log = function(...args) {
+            args.forEach(arg => addToScreen(arg, 'log'));
+            originalLog.apply(console, args);
+        };
+
+        window.onerror = function(message) {
+            addToScreen("ERRO: " + message, 'error');
+        };
+
+
+        const originalWarn = console.warn;
+        console.warn = function(...args) {
+            args.forEach(arg => addToScreen(arg, 'warn'));
+            originalWarn.apply(console, args);
+        };
+    </script>
+
+    <script src="main.js"></script>
+
+</body>
+</html>
+
